@@ -1,30 +1,35 @@
-"""Write one roast line to /output/entry.txt.
+"""Roast Your Wi-Fi — one line, no mercy.
 
-This script exists for a make.fun one-liner bounty. It keeps a single
-line of text, checks the line fits inside the bounty's length limit,
-and writes it out as UTF-8 with no trailing newline. It needs nothing
-beyond the Python standard library, so it runs wherever python3 is installed.
+Writes a single savage one-liner about my Wi-Fi to /output/entry.txt.
+The line must be exactly one line, 1-180 characters, no trailing newline.
 """
 
 import os
 
-LINE = "My Wi-Fi shows full bars the way a coward shows confidence, then drops me mid-sentence and pretends it never knew me."
+LINE = (
+    "My Wi-Fi shows full bars the way a coward shows confidence, "
+    "then drops me mid-sentence and pretends it never knew me."
+)
 
 MAX_LEN = 180
 
+OUTPUT_PATH = "/output/entry.txt"
 
-def main():
-    """Check the line, then write it to /output/entry.txt."""
-    if not 1 <= len(LINE) <= MAX_LEN:
-        raise ValueError(
-            f"LINE must be between 1 and {MAX_LEN} characters, got {len(LINE)}"
-        )
-    if "\n" in LINE or not LINE.strip():
-        raise ValueError("LINE must be exactly one non-blank line")
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(LINE)
-    os.chmod("/output/entry.txt", 0o644)
+
+def main() -> None:
+    """Validate the line and write it to the output file."""
+    if not LINE:
+        raise ValueError("line must not be empty")
+    if len(LINE) > MAX_LEN:
+        raise ValueError(f"line is {len(LINE)} chars, max is {MAX_LEN}")
+    if "\n" in LINE or "\r" in LINE:
+        raise ValueError("line must be a single line")
+
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
+        f.write(LINE)
+    os.chmod(OUTPUT_PATH, 0o644)
+    print(f"Wrote {len(LINE)} chars to {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
